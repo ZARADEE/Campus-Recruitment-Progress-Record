@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:knowledge": "node --test scripts/knowledge-content.test.mjs",
+    "test:resumes": "node --test scripts/resume-import.test.mjs",
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "vite build",
     "tauri": "tauri",

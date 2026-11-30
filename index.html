@@ -621,6 +621,7 @@
     let jobDetailReturnView = "opportunities";
     let toastTimer;
     let resumeSaveTimer;
+    let resumeSaveQueue = Promise.resolve();
     let knowledgeSaveTimer;
     let knowledgeSaveQueue = Promise.resolve();
 
@@ -733,7 +734,7 @@
       if (activeView === "interview") saveCurrentQuestion();
       if (activeView === "resumes") {
         clearTimeout(resumeSaveTimer);
-        persistResumeEditor(false);
+        if ($("#resume-content") && !(await persistResumeEditor(false))) return;
       }
       if (activeView === "knowledge") {
         clearTimeout(knowledgeSaveTimer);
@@ -894,7 +895,7 @@
       const heading = renderPageHeading("个人简历", "编辑本机简历内容并导出文件。", `<button class="button primary" data-action="import-resume">${icon("upload","sm")}导入 Word 简历</button>`);
       if (!selected) return `${heading}<section class="detail-sheet resume-empty"><div class="empty-state"><strong>还没有简历</strong>导入 .docx 文件后即可编辑并导出 Word 或 PDF。</div></section>`;
       const list = resumes.map(resume => `<button class="resume-item ${resume.id === selected.id ? "selected" : ""}" data-action="select-resume" data-resume-id="${escapeHtml(resume.id)}"><strong>${escapeHtml(resume.name)}</strong><span>${escapeHtml(resume.targetRole)} · 已保存</span></button>`).join("");
-      return `${heading}<section class="resume-workspace"><aside class="resume-list"><div class="resume-list-heading"><span>简历列表</span><span>${resumes.length}</span></div>${list}</aside><section class="resume-editor"><div class="resume-editor-head"><strong>${escapeHtml(selected.name)}</strong><div class="resume-actions"><button class="button small" data-action="export-resume-word" data-resume-id="${escapeHtml(selected.id)}">${icon("download","sm")}导出 Word</button><button class="button small" data-action="export-resume-pdf" data-resume-id="${escapeHtml(selected.id)}">${icon("file","sm")}导出 PDF</button><button class="button primary small" data-action="save-resume" data-resume-id="${escapeHtml(selected.id)}">${icon("save","sm")}保存修改</button><button class="button small" data-action="delete-resume" data-resume-id="${escapeHtml(selected.id)}">${icon("trash","sm")}删除简历</button></div></div><div class="resume-meta"><label>简历名称<input id="resume-name" value="${escapeHtml(selected.name)}"></label><label>目标岗位<input id="resume-target-role" value="${escapeHtml(selected.targetRole)}"></label></div><textarea id="resume-content" class="resume-content-editor" spellcheck="false" aria-label="简历内容">${escapeHtml(selected.content)}</textarea><div class="resume-editor-foot"><span>原始文件：${escapeHtml(selected.originalFile)}</span><span>上次保存 ${escapeHtml(fmtDate((selected.updatedAt || "").slice(0,10)))}</span></div></section></section>`;
+      return `${heading}<section class="resume-workspace"><aside class="resume-list"><div class="resume-list-heading"><span>简历列表</span><span>${resumes.length}</span></div>${list}</aside><section class="resume-editor"><div class="resume-editor-head"><strong>${escapeHtml(selected.name)}</strong><div class="resume-actions"><button class="button small" data-action="export-resume-word" data-resume-id="${escapeHtml(selected.id)}">${icon("download","sm")}导出 Word</button><button class="button small" data-action="export-resume-pdf" data-resume-id="${escapeHtml(selected.id)}">${icon("file","sm")}导出 PDF</button><button class="button primary small" data-action="save-resume" data-resume-id="${escapeHtml(selected.id)}">${icon("save","sm")}保存修改</button><button class="button small" data-action="delete-resume" data-resume-id="${escapeHtml(selected.id)}">${icon("trash","sm")}删除简历</button></div></div><div class="resume-meta"><label>简历名称<input id="resume-name" value="${escapeHtml(selected.name)}"></label><label>目标岗位<input id="resume-target-role" value="${escapeHtml(selected.targetRole)}"></label></div><textarea id="resume-content" data-resume-id="${escapeHtml(selected.id)}" class="resume-content-editor" spellcheck="false" aria-label="简历内容">${escapeHtml(selected.content)}</textarea><div class="resume-editor-foot"><span>原始文件：${escapeHtml(selected.originalFile)}</span><span>上次保存 ${escapeHtml(fmtDate((selected.updatedAt || "").slice(0,10)))}</span></div></section></section>`;
     }
 
     function resumePrintHtml(resume, content) {
@@ -1198,15 +1199,19 @@
     }
 
     async function persistResumeEditor(notify = false) {
-      const resume = resumes.find(item => item.id === selectedResumeId);
-      if (!resume || !$("#resume-content")) return false;
+      const editor = $("#resume-content");
+      const resume = resumes.find(item => item.id === editor?.dataset.resumeId);
+      if (!resume || !editor) return false;
       resume.name = $("#resume-name").value.trim();
       resume.targetRole = $("#resume-target-role").value.trim();
-      resume.content = $("#resume-content").value;
+      resume.content = editor.value;
       if (!resume.name || !resume.targetRole) { showToast("请填写简历名称和目标岗位"); return false; }
       if (isDesktop) {
+        const draft = { resumeId: resume.id, name: resume.name, targetRole: resume.targetRole, content: resume.content };
+        const save = resumeSaveQueue.then(() => desktopInvoke("save_resume", draft));
+        resumeSaveQueue = save.catch(() => {});
         try {
-          await desktopInvoke("save_resume", { resumeId: resume.id, name: resume.name, targetRole: resume.targetRole, content: resume.content });
+          await save;
           resume.updatedAt = new Date().toISOString();
           if (notify) showToast("简历修改已保存到本机");
           return true;
@@ -1296,9 +1301,10 @@
 
     document.addEventListener("input", event => {
       if (event.target.matches('#question-text, #answer-text, #session-summary, #interview-date, #interview-time, #interview-result')) saveCurrentQuestion();
-      if (event.target.id === "resume-name") { const resume = resumes.find(item => item.id === selectedResumeId); if (resume) resume.name = event.target.value; }
-      if (event.target.id === "resume-target-role") { const resume = resumes.find(item => item.id === selectedResumeId); if (resume) resume.targetRole = event.target.value; }
-      if (event.target.id === "resume-content") { const resume = resumes.find(item => item.id === selectedResumeId); if (resume) resume.content = event.target.value; }
+      const editedResume = resumes.find(item => item.id === $("#resume-content")?.dataset.resumeId);
+      if (event.target.id === "resume-name" && editedResume) editedResume.name = event.target.value;
+      if (event.target.id === "resume-target-role" && editedResume) editedResume.targetRole = event.target.value;
+      if (event.target.id === "resume-content" && editedResume) editedResume.content = event.target.value;
       if (event.target.matches("#knowledge-title, #knowledge-category")) scheduleKnowledgeSave();
       if (event.target.matches("#resume-name, #resume-target-role, #resume-content")) {
         clearTimeout(resumeSaveTimer);
@@ -1464,25 +1470,32 @@
       }
       if (action === "new-interview") { currentJobId = jobs[0]?.id || null; openInterview("first"); return; }
       if (action === "import-resume") {
-        if (!isDesktop) { showToast("請在桌面版中選擇 Word 簡歷"); return; }
+        if (!isDesktop) { showToast("请在桌面版中选择 Word 简历"); return; }
         button.disabled = true;
         try {
+          clearTimeout(resumeSaveTimer);
+          if ($("#resume-content") && !(await persistResumeEditor(false))) return;
           const imported = await desktopInvoke("import_resume");
           if (!imported) return;
-          await refreshNativeData();
           selectedResumeId = imported.id;
-          setView("resumes"); showToast("簡歷已導入，原始 Word 文件已保留");
-        } catch (error) { showToast(`簡歷導入失敗：${String(error)}`); }
+          await refreshNativeData();
+          showToast("简历已导入，原始 Word 文件已保留");
+        } catch (error) { showToast(`简历导入失败：${String(error)}`); }
         finally { button.disabled = false; }
         return;
       }
-      if (action === "select-resume") { await persistResumeEditor(false); selectedResumeId = button.dataset.resumeId; render(); return; }
+      if (action === "select-resume") {
+        clearTimeout(resumeSaveTimer);
+        if ($("#resume-content") && !(await persistResumeEditor(false))) return;
+        selectedResumeId = button.dataset.resumeId; render(); return;
+      }
       if (action === "save-resume") { await persistResumeEditor(true); render(); return; }
       if (action === "delete-resume") {
         const resume = resumes.find(item => item.id === button.dataset.resumeId);
         if (!resume || !window.confirm(`删除「${resume.name}」？导入的副本和编辑内容将被删除，无法撤销。原始 Word 文件不会受影响。`)) return;
         clearTimeout(resumeSaveTimer);
         try {
+          await resumeSaveQueue;
           await desktopInvoke("delete_resume", { resumeId: resume.id });
           await refreshNativeData();
           showToast("简历已删除");
