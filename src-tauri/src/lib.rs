@@ -42,6 +42,7 @@ pub fn run() {
             commands::list_resumes,
             commands::import_resume,
             commands::save_resume,
+            commands::delete_resume,
             commands::export_resume_docx,
             commands::parse_job_file,
             commands::preview_job_url

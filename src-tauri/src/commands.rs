@@ -867,20 +867,13 @@ fn import_resume_path(state: &AppState, source: &Path) -> Result<ResumeRecord, S
         .file_name()
         .and_then(|value| value.to_str())
         .unwrap_or("resume.docx");
-    let filename = original_name.to_lowercase();
-    let target_role = if filename.contains("agent") {
-        "AI Agent 开发工程师"
-    } else if filename.contains("前端") {
-        "前端开发工程师"
-    } else {
-        ""
-    };
-    let role_tag = if target_role.is_empty() {
-        "其他方向"
-    } else {
-        target_role
-    };
-    let name = format!("简历 · {role_tag}");
+    let target_role = resume_target_role(&content).unwrap_or_else(|| "待填写".into());
+    let name = source
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .filter(|value| !value.trim().is_empty())
+        .unwrap_or("未命名简历")
+        .to_string();
     let relative_path = format!("resumes/{id}.docx");
     let full_path = state.data_dir.join(&relative_path);
     std::fs::create_dir_all(full_path.parent().ok_or("简历存储路径无效")?)
@@ -898,11 +891,71 @@ fn import_resume_path(state: &AppState, source: &Path) -> Result<ResumeRecord, S
     Ok(ResumeRecord {
         id,
         name,
-        target_role: target_role.into(),
+        target_role,
         original_file: original_name.into(),
         content,
         updated_at: timestamp,
     })
+}
+
+fn resume_target_role(content: &str) -> Option<String> {
+    const LABELS: [&str; 10] = [
+        "目标岗位", "求职岗位", "应聘岗位", "意向岗位", "期望岗位",
+        "求职意向", "应聘职位", "目标职位", "意向职位", "期望职位",
+    ];
+    let lines: Vec<&str> = content.lines().take(40).collect();
+    for (index, line) in lines.iter().enumerate() {
+        let line = line.trim();
+        for label in LABELS {
+            if let Some(rest) = line.strip_prefix(label) {
+                if !rest.is_empty() && !rest.starts_with(|ch: char| ch.is_whitespace() || matches!(ch, ':' | '：' | '-' | '—')) {
+                    continue;
+                }
+                let value = rest.trim_start_matches(|ch: char| ch.is_whitespace() || matches!(ch, ':' | '：' | '-' | '—'));
+                let value = if value.is_empty() {
+                    lines.get(index + 1).copied().unwrap_or("").trim()
+                } else {
+                    value.trim()
+                };
+                if !value.is_empty() && value.chars().count() <= 80 {
+                    return Some(value.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+#[tauri::command]
+pub fn delete_resume(state: State<'_, AppState>, resume_id: String) -> Result<(), String> {
+    delete_resume_record(&state, &resume_id)
+}
+
+fn delete_resume_record(state: &AppState, resume_id: &str) -> Result<(), String> {
+    let mut connection = state.db.lock().map_err(|_| "数据库锁定失败")?;
+    let transaction = connection.transaction().map_err(|error| error.to_string())?;
+    let stored_file: Option<String> = transaction
+        .query_row(
+            "SELECT stored_file FROM resumes WHERE id=?1",
+            [&resume_id],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(|error| error.to_string())?;
+    let stored_file = stored_file.ok_or("简历已不存在")?;
+    if stored_file != format!("resumes/{resume_id}.docx") {
+        return Err("简历存储路径无效".into());
+    }
+    transaction
+        .execute("DELETE FROM resumes WHERE id=?1", [&resume_id])
+        .map_err(|error| error.to_string())?;
+    let file = state.data_dir.join(stored_file);
+    if let Err(error) = std::fs::remove_file(file) {
+        if error.kind() != std::io::ErrorKind::NotFound {
+            return Err(format!("删除简历文件失败：{error}"));
+        }
+    }
+    transaction.commit().map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -1081,7 +1134,8 @@ pub async fn preview_job_url(url: String) -> Result<JobDraft, String> {
 
 #[cfg(test)]
 mod resume_tests {
-    use super::{resume_docx, terminate_job_record};
+    use super::{delete_resume_record, import_resume_path, resume_docx, resume_target_role, terminate_job_record};
+    use crate::database::AppState;
     use std::io::Read;
     use rusqlite::Connection;
     use zip::ZipArchive;
@@ -1104,6 +1158,50 @@ mod resume_tests {
     #[test]
     fn empty_resume_cannot_be_exported() {
         assert!(resume_docx("\n  \n").is_err());
+    }
+
+    #[test]
+    fn imported_resume_role_comes_from_its_content() {
+        assert_eq!(resume_target_role("张三\n求职意向：后端开发工程师\n项目经历\n前端项目"), Some("后端开发工程师".into()));
+        assert_eq!(resume_target_role("李四\n目标岗位\n算法工程师"), Some("算法工程师".into()));
+        assert_eq!(resume_target_role("王五\n项目经历\n前端开发工程师"), None);
+    }
+
+    #[test]
+    fn importing_word_preserves_content_and_ignores_a_misleading_filename() {
+        let root = std::env::temp_dir().join(format!("campus-import-test-{}", uuid::Uuid::new_v4()));
+        let state = AppState::open(&root.join("career.sqlite")).unwrap();
+        let source = root.join("前端简历.docx");
+        let content = "张三\n求职意向：Java 后端开发工程师\n项目经历\n订单管理系统 & 数据库优化";
+        std::fs::write(&source, resume_docx(content).unwrap()).unwrap();
+        let imported = import_resume_path(&state, &source).unwrap();
+        assert_eq!(imported.target_role, "Java 后端开发工程师");
+        assert_eq!(imported.name, "前端简历");
+        assert_eq!(imported.content, content);
+        delete_resume_record(&state, &imported.id).unwrap();
+        assert!(source.exists(), "Deleting a resume must preserve the original Word file");
+        drop(state);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn deleting_resume_removes_its_record_and_imported_copy() {
+        let root = std::env::temp_dir().join(format!("campus-resume-test-{}", uuid::Uuid::new_v4()));
+        let state = AppState::open(&root.join("career.sqlite")).unwrap();
+        let id = uuid::Uuid::new_v4().to_string();
+        let stored_file = format!("resumes/{id}.docx");
+        std::fs::create_dir_all(root.join("resumes")).unwrap();
+        std::fs::write(root.join(&stored_file), b"imported copy").unwrap();
+        state.db.lock().unwrap().execute(
+            "INSERT INTO resumes(id,name,target_role,original_file,stored_file,content,created_at,updated_at) VALUES(?1,'test','待填写','source.docx',?2,'content','now','now')",
+            rusqlite::params![id, stored_file],
+        ).unwrap();
+        delete_resume_record(&state, &id).unwrap();
+        let count: i64 = state.db.lock().unwrap().query_row("SELECT count(*) FROM resumes WHERE id=?1", [&id], |row| row.get(0)).unwrap();
+        assert_eq!(count, 0);
+        assert!(!root.join(stored_file).exists());
+        drop(state);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
