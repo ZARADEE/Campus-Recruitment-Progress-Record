@@ -1,4 +1,5 @@
 mod commands;
+mod boss_scanner;
 mod database;
 mod importer;
 mod models;
@@ -25,6 +26,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            boss_scanner::boss_scan_start,
+            boss_scanner::boss_scan_status,
+            boss_scanner::boss_scan_cancel,
             commands::list_jobs,
             commands::create_job,
             commands::create_jobs,

@@ -556,6 +556,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="/src/knowledge-editor.js"></script>
+  <script type="module" src="/src/boss-scanner.js"></script>
   <script>
     const stageNames = ["投递", "测评", "笔试", "AI面试", "简历筛选", "面试", "Offer", "入职"];
     const rounds = [
@@ -779,6 +780,7 @@
         main.innerHTML = renderKnowledge();
         const element = $("#knowledge-editor");
         const selected = knowledgeDocuments.find(item => item.id === selectedKnowledgeId);
+        if (element && selected) element.dataset.documentId = selected.id;
         if (element && selected && window.KnowledgeEditor) window.KnowledgeEditor.mount({
           element, content: selected.content,
           onChange: scheduleKnowledgeSave,
@@ -952,7 +954,8 @@
       const categories = [...new Set(documents.map(document => document.category || "未分类"))].sort((a,b) => a.localeCompare(b, "zh-CN"));
       const tree = renderKnowledgeTree(documents, selected?.id);
       const createButton = `<button class="button primary" data-action="create-knowledge">${icon("plus","sm")}新建文档</button>`;
-      const heading = renderPageHeading("知识积累", "把学到的知识、解决过的问题，整理成自己的文档。", createButton);
+      const bossButton = `<button class="button" data-action="open-boss-scanner">BOSS 近三天沟通</button>`;
+      const heading = renderPageHeading("知识积累", "把学到的知识、解决过的问题，整理成自己的文档。", `${bossButton}${createButton}`);
       if (!selected) return `${heading}<div class="detail-sheet knowledge-empty"><div class="empty-state"><strong>${knowledgeDocuments.length ? "没有匹配的知识文档" : "还没有知识文档"}</strong>${knowledgeDocuments.length ? "试试其他标题、分类或正文关键词。" : "记录技术笔记、学习心得和项目经验。"}<button class="button primary small" data-action="create-knowledge">${icon("plus","sm")}新建文档</button></div></div>`;
       return `${heading}<div class="archive-layout knowledge-layout">
         <aside class="archive-tree" aria-label="知识分类目录">
@@ -1101,7 +1104,8 @@
 
     async function persistKnowledgeDocument(notify = false) {
       clearTimeout(knowledgeSaveTimer);
-      const document = knowledgeDocuments.find(item => item.id === selectedKnowledgeId);
+      const mountedDocumentId = $("#knowledge-editor")?.dataset.documentId;
+      const document = knowledgeDocuments.find(item => item.id === mountedDocumentId);
       const titleInput = $("#knowledge-title");
       const categoryInput = $("#knowledge-category");
       const editor = window.KnowledgeEditor;
@@ -1312,6 +1316,30 @@
       }
     });
 
+    document.addEventListener("boss-scanner-ready", () => {
+      window.BossScanner.beforeStart = async () => {
+        if ($("#knowledge-title")) return await persistKnowledgeDocument(false);
+        return true;
+      };
+      window.BossScanner.onComplete = async status => {
+        if ($("#knowledge-title") && !(await persistKnowledgeDocument(false))) return;
+        await refreshNativeData();
+        if (activeView === "knowledge") render();
+        showToast(`BOSS 已整理 ${status.count || 0} 条沟通，已保存到知识积累`);
+      };
+      window.BossScanner.openDocument = async id => {
+        if ($("#knowledge-title") && !(await persistKnowledgeDocument(false))) return false;
+        await refreshNativeData();
+        searchQuery = "";
+        $("#global-search").value = "";
+        await setView("knowledge");
+        clearTimeout(knowledgeSaveTimer);
+        selectedKnowledgeId = id;
+        render();
+        return true;
+      };
+    });
+
     document.addEventListener("click", async event => {
       const nav = event.target.closest("[data-view]");
       if (nav) { setView(nav.dataset.view); return; }
@@ -1320,6 +1348,7 @@
       const button = event.target.closest("[data-action]");
       if (!button) return;
       const action = button.dataset.action;
+      if (action === "open-boss-scanner") { window.BossScanner?.open(); return; }
       if (action === "focus-knowledge") {
         const focused = document.body.classList.toggle("knowledge-focus");
         button.textContent = focused ? "退出专注" : "专注写作";
