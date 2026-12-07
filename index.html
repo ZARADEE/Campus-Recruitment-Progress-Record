@@ -445,6 +445,99 @@
       body.print-resume .resume-print-page { max-width: none; padding: 0; }
       @page { size: A4; margin: 16mm 17mm; }
     }
+    .todo-heading-note { padding: 8px 11px; border: 1px solid var(--rule); color: #476257; background: #fff; font-size: 11px; font-weight: 650; }
+    .todo-summary { display: flex; align-items: center; gap: 22px; padding: 12px 0; margin-bottom: 15px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 11px; }
+    .todo-summary b { color: var(--ink); font-size: 14px; margin-right: 4px; }
+    .todo-summary .has-overdue, .todo-summary .has-overdue b { color: #a33a37; }
+    .todo-overdue-trigger { padding: 0; border: 0; color: inherit; background: transparent; font-size: inherit; }
+    .todo-overdue-trigger:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .todo-overdue-trigger:disabled { cursor: default; text-decoration: none; }
+    .todo-overdue-dialog { width: min(680px, calc(100vw - 28px)); }
+    .todo-overdue-list { max-height: min(58vh, 520px); overflow: auto; }
+    .todo-overdue-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--rule); }
+    .todo-overdue-row:last-child { border-bottom: 0; }
+    .todo-overdue-copy { min-width: 0; }
+    .todo-overdue-copy strong { display: block; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+    .todo-overdue-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 6px; color: var(--muted); font-size: 10px; }
+    .todo-overdue-controls { display: flex; align-items: center; gap: 6px; }
+    .todo-overdue-controls input { width: 145px; height: 31px; padding: 0 7px; border: 1px solid var(--rule-strong); border-radius: 3px; font-size: 10px; }
+    @media (max-width: 560px) { .todo-overdue-row { grid-template-columns: 1fr; } .todo-overdue-controls { flex-wrap: wrap; } .todo-overdue-controls input { flex: 1; } }
+    .todo-composer { display: grid; grid-template-columns: minmax(220px,1fr) 170px 150px 140px auto; gap: 9px; align-items: end; padding: 15px; margin-bottom: 18px; border: 1px solid var(--rule); background: #fff; }
+    .todo-composer label { min-width: 0; display: grid; gap: 6px; color: #59665f; font-size: 10px; font-weight: 650; }
+    .todo-composer input, .todo-composer select { width: 100%; min-width: 0; height: 36px; padding: 0 9px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; font-size: 11px; }
+    .todo-composer .todo-title-field { color: var(--ink); }
+    .todo-period-fields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) minmax(160px,1fr); gap: 9px; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--rule); }
+    .todo-period-fields[hidden], .todo-composer label[hidden] { display: none; }
+    .todo-period-fields legend { padding: 0; font-size: 11px; color: var(--muted); }
+    .todo-frequency { display: flex; align-items: center; gap: 7px; }
+    .todo-frequency input { width: 70px; }
+    .todo-period-hint { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .todo-repeat-filter { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
+    .todo-repeat-filter select { max-width: 145px; padding: 5px; border: 1px solid var(--rule); background: #fff; }
+    .todo-repeat-edit { padding: 0; border: 0; background: none; color: var(--green); font-size: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+    #todo-repeat-dialog .todo-composer { display: grid; grid-template-columns: 1fr; margin: 0; border: 0; }
+    #todo-repeat-dialog .todo-period-fields { grid-template-columns: 1fr 1fr; }
+    #todo-repeat-dialog .todo-period-fields > label:last-of-type { grid-column: 1 / -1; }
+    @media (max-width: 640px) { .todo-period-fields { grid-template-columns: 1fr 1fr; } .todo-period-fields > label:last-of-type { grid-column: 1 / -1; } }
+    .content.todos-view { height: calc(100dvh - 62px); min-height: 420px; display: flex; flex-direction: column; padding-bottom: 20px; }
+    .todos-view > .page-heading, .todos-view > .todo-summary, .todos-view > .todo-composer { flex-shrink: 0; }
+    .todo-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: 14px; }
+    .todo-quadrant { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rule); background: #fff; }
+    .todo-quadrant > header { flex-shrink: 0; min-height: 67px; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); border-top: 3px solid #cbd4cd; }
+    .todo-quadrant.urgent > header { border-top-color: #d56b59; }
+    .todo-quadrant.important > header { border-top-color: #438b70; }
+    .todo-quadrant.soon > header { border-top-color: #c89543; }
+    .todo-quadrant.later > header { border-top-color: #7894a5; }
+    .todo-kicker { color: var(--muted); font-size: 9px; }
+    .todo-quadrant h2 { margin: 3px 0 0; font-size: 13px; }
+    .todo-total { min-width: 25px; height: 25px; display: grid; place-items: center; background: #f1f4f1; color: #58655e; font-size: 10px; font-weight: 700; }
+    .todo-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; }
+    .todo-item { display: grid; grid-template-columns: 19px minmax(0,1fr) 24px; gap: 10px; align-items: start; padding: 13px 14px; border-bottom: 1px solid #edf0ed; }
+    .todo-item:last-child { border-bottom: 0; }
+    .todo-item[draggable="true"] { cursor: grab; }
+    .todo-item.is-dragging { opacity: .42; }
+    .todo-item.is-today { background: #fbfdfb; box-shadow: inset 3px 0 0 #4b9a78; }
+    .todo-item.is-muted { color: #78847d; background: #f8f9f7; }
+    .todo-item.is-muted .todo-copy > strong { color: #78847d; }
+    .todo-item.is-muted .todo-meta { color: #8a948e; }
+    .todo-check { width: 18px; height: 18px; padding: 0; display: grid; place-items: center; border: 1px solid #b9c5bd; border-radius: 3px; color: #fff; background: #fff; font-size: 12px; }
+    .todo-check:hover { border-color: var(--green); }
+    .todo-check:disabled { cursor: not-allowed; }
+    .todo-item.is-muted .todo-check:disabled { opacity: .7; }
+    .is-done .todo-check { border-color: var(--green); background: var(--green); }
+    .todo-copy { min-width: 0; }
+    .todo-copy > strong { display: block; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+    .todo-copy p { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .todo-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 8px; color: #718078; font-size: 9px; }
+    .is-done .todo-copy > strong { color: #7b8780; text-decoration: line-through; }
+    .todo-remove { width: 24px; height: 24px; border: 0; color: #87928b; background: transparent; font-size: 18px; line-height: 1; }
+    .todo-remove { grid-column: 3; grid-row: 2; }
+    .todo-remove:hover { color: #a33a37; background: #fff0ee; }
+    .todo-drag-handle { grid-column: 3; grid-row: 1; justify-self: center; width: 22px; height: 20px; padding: 0; border: 0; color: #8a968e; background: transparent; font-size: 15px; line-height: 1; cursor: grab; }
+    .todo-drag-handle:hover { color: #1a6c54; background: #edf4ef; }
+    .todo-quadrant.drop-target { outline: 2px dashed #4b9a78; outline-offset: -4px; background: #f4faf5; }
+    .todo-item.is-muted .todo-check { border-color: #d1d8d2; background: #f5f6f4; }
+    .todo-item.is-muted.is-done .todo-check { border-color: #aebbb1; background: #aebbb1; }
+    .todo-empty { padding: 23px 15px; color: #7b8780; font-size: 10px; }
+    .todo-history-shell { --drawer-width: min(380px, calc(100vw - 42px)); }
+    .todo-history-toggle { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 16; width: 30px; height: 64px; display: grid; place-items: center; padding: 0; border: 1px solid var(--rule-strong); border-right: 0; border-radius: 6px 0 0 6px; background: #fff; color: #196c53; box-shadow: -3px 2px 12px #18211e12; transition: right .2s ease; }
+    .todo-history-toggle .icon { transform: rotate(180deg); }
+    .todo-history-toggle:hover { background: var(--green-soft); }
+    .todo-history-drawer { position: fixed; inset: 0 0 0 auto; z-index: 15; width: var(--drawer-width); display: flex; flex-direction: column; border-left: 1px solid var(--rule-strong); background: var(--paper); box-shadow: -8px 0 32px #18211e18; transform: translateX(100%); visibility: hidden; transition: transform .2s ease, visibility .2s; }
+    .todo-history-shell.is-open .todo-history-toggle { right: var(--drawer-width); }
+    .todo-history-shell.is-open .todo-history-toggle .icon { transform: none; }
+    .todo-history-shell.is-open .todo-history-drawer { transform: translateX(0); visibility: visible; }
+    .todo-history-head { flex-shrink: 0; padding: 22px 18px 16px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .todo-history-head h2 { margin: 0; font-size: 17px; }
+    .todo-history-head p { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .todo-history-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 0 18px 20px; }
+    .todo-history-date { position: sticky; top: 0; z-index: 1; margin: 0; padding: 16px 0 10px; background: var(--paper); color: #59665f; font-size: 11px; }
+    .todo-history-item { padding: 13px 0; border-bottom: 1px solid var(--rule); }
+    .todo-history-item strong { display: block; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+    .todo-history-item p { margin: 6px 0; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+    @media (prefers-reduced-motion: reduce) { .todo-history-toggle, .todo-history-drawer { transition: none; } }
+    @media (max-width: 1100px) { .todo-composer { grid-template-columns: minmax(180px,1fr) 1fr 1fr; } .todo-composer .todo-title-field { grid-column: span 2; } }
+    @media (max-width: 640px) { .todo-summary { gap: 12px; flex-wrap: wrap; } .todo-summary span:last-child { width: 100%; } .todo-composer { grid-template-columns: 1fr 1fr; padding: 11px; } .todo-composer .todo-title-field { grid-column: span 2; } .todo-composer > .button { grid-column: span 2; } .content.todos-view { height: auto; min-height: calc(100dvh - 62px); } .todo-grid { flex: none; grid-template-columns: 1fr; grid-template-rows: repeat(4, minmax(0, 38dvh)); gap: 11px; } }
   </style>
 </head>
 <body>
@@ -487,6 +580,7 @@
       <nav class="nav-stack">
         <button class="nav-link" data-view="archive" aria-label="面试记录"><svg class="icon"><use href="#i-book"/></svg><span class="nav-text">面试记录</span><span class="nav-count" id="archive-count">6</span></button>
         <button class="nav-link" data-view="knowledge" aria-label="知识积累"><svg class="icon"><use href="#i-folder"/></svg><span class="nav-text">知识积累</span><span class="nav-count" id="knowledge-count">0</span></button>
+        <button class="nav-link" data-view="todos" aria-label="待办清单"><svg class="icon"><use href="#i-steps"/></svg><span class="nav-text">待办清单</span><span class="nav-count" id="todo-count">0</span></button>
         <button class="nav-link" data-view="resumes" aria-label="个人简历"><svg class="icon"><use href="#i-file"/></svg><span class="nav-text">个人简历</span><span class="nav-count" id="resume-count">0</span></button>
       </nav>
     </aside>
@@ -553,7 +647,15 @@
     </div>
     <div class="dialog-footer"><span class="footer-note">未投递岗位将加入「看看机会」</span><div style="display:flex;gap:8px"><button class="button" data-action="close-dialog">取消</button><button class="button primary" data-action="save-job"><svg class="icon sm"><use href="#i-save"/></svg>保存岗位</button></div></div>
   </dialog>
+  <dialog id="todo-overdue-dialog" class="todo-overdue-dialog" aria-labelledby="todo-overdue-title">
+    <div class="dialog-head"><h2 id="todo-overdue-title">已逾期待办</h2><button class="icon-button" type="button" data-action="close-overdue-dialog" aria-label="关闭">×</button></div>
+    <div id="todo-overdue-content"></div>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="todo-repeat-dialog" aria-labelledby="todo-repeat-dialog-title">
+    <div class="dialog-head"><h2 id="todo-repeat-dialog-title">重复设置</h2><button class="icon-button" data-action="close-todo-repeat" aria-label="关闭重复设置">×</button></div>
+    <div id="todo-repeat-dialog-content"></div>
+  </dialog>
 
   <script type="module" src="/src/knowledge-editor.js"></script>
   <script type="module" src="/src/boss-scanner.js"></script>
@@ -606,6 +708,18 @@
     const desktopInvoke = window.__TAURI__?.core?.invoke;
     const isDesktop = typeof desktopInvoke === "function";
     let activeView = "pipeline";
+    const todoStorageKey = "campus-job-tracker.todos.v1";
+    let todoItems = [];
+    let todoSaveTimer = 0;
+    let todoHistoryOpen = false;
+    let todoRepeatFilter = "all";
+    try { todoItems = JSON.parse(localStorage.getItem(todoStorageKey) || "[]"); } catch { localStorage.removeItem(todoStorageKey); }
+    const todoQuadrants = [
+      { id: "do", title: "重要且紧急", subtitle: "立即处理", tone: "urgent" },
+      { id: "plan", title: "重要不紧急", subtitle: "安排计划", tone: "important" },
+      { id: "delegate", title: "紧急不重要", subtitle: "尽快处理", tone: "soon" },
+      { id: "later", title: "不重要不紧急", subtitle: "有空再做", tone: "later" },
+    ];
     let currentJobId = "sample-applied";
     let currentRoundId = "second";
     let currentQuestionId = "sq4";
@@ -747,9 +861,10 @@
       }
       activeView = view;
       const primaryAction = $(".top-actions > .button");
+      primaryAction.hidden = view === "todos";
       primaryAction.dataset.action = view === "knowledge" ? "create-knowledge" : "open-add";
       $(".button-label", primaryAction).textContent = view === "knowledge" ? "新建文档" : "添加岗位";
-      const searchLabel = view === "knowledge" ? "搜索知识标题、分类或正文" : "搜索公司或岗位";
+      const searchLabel = view === "knowledge" ? "搜索知识标题、分类或正文" : view === "todos" ? "搜索待办事项" : "搜索公司或岗位";
       $("#global-search").placeholder = searchLabel;
       $("#global-search").parentElement.setAttribute("aria-label", searchLabel);
       $$(".nav-link").forEach(button => {
@@ -757,7 +872,7 @@
         button.classList.toggle("active", isActive);
         if (isActive) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
       });
-      const labels = { pipeline: "正在推进", opportunities: "看看机会", archive: "面试记录", knowledge: "知识积累", interview: "面试复盘", resumes: "个人简历", "job-detail": "岗位 JD" };
+      const labels = { pipeline: "正在推进", opportunities: "看看机会", archive: "面试记录", knowledge: "知识积累", todos: "待办清单", interview: "面试复盘", resumes: "个人简历", "job-detail": "岗位 JD" };
       $("#crumb-current").textContent = labels[view] || "正在推进";
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -769,8 +884,11 @@
       const sessionCount = jobs.reduce((sum, job) => sum + Object.values(job.sessions).filter(session => session.questions.length > 0).length, 0);
       $("#archive-count").textContent = sessionCount;
       $("#knowledge-count").textContent = knowledgeDocuments.length;
+      $("#todo-count").textContent = todoItems.filter(item => !item.done).length;
       $("#resume-count").textContent = resumes.length;
       const main = $("#main-content");
+      main.classList.toggle("todos-view", activeView === "todos");
+      if (activeView !== "todos") todoHistoryOpen = false;
       window.KnowledgeEditor?.destroy();
       if (activeView !== "knowledge") document.body.classList.remove("knowledge-focus");
       if (activeView === "pipeline") main.innerHTML = renderPipeline();
@@ -795,6 +913,7 @@
           },
         });
       }
+      if (activeView === "todos") main.innerHTML = renderTodos();
       if (activeView === "interview") {
         main.innerHTML = renderInterviewEditor();
         addInterviewTimeControl(main);
@@ -898,6 +1017,202 @@
       if (!selected) return `${heading}<section class="detail-sheet resume-empty"><div class="empty-state"><strong>还没有简历</strong>导入 .docx 文件后即可编辑并导出 Word 或 PDF。</div></section>`;
       const list = resumes.map(resume => `<button class="resume-item ${resume.id === selected.id ? "selected" : ""}" data-action="select-resume" data-resume-id="${escapeHtml(resume.id)}"><strong>${escapeHtml(resume.name)}</strong><span>${escapeHtml(resume.targetRole)} · 已保存</span></button>`).join("");
       return `${heading}<section class="resume-workspace"><aside class="resume-list"><div class="resume-list-heading"><span>简历列表</span><span>${resumes.length}</span></div>${list}</aside><section class="resume-editor"><div class="resume-editor-head"><strong>${escapeHtml(selected.name)}</strong><div class="resume-actions"><button class="button small" data-action="export-resume-word" data-resume-id="${escapeHtml(selected.id)}">${icon("download","sm")}导出 Word</button><button class="button small" data-action="export-resume-pdf" data-resume-id="${escapeHtml(selected.id)}">${icon("file","sm")}导出 PDF</button><button class="button primary small" data-action="save-resume" data-resume-id="${escapeHtml(selected.id)}">${icon("save","sm")}保存修改</button><button class="button small" data-action="delete-resume" data-resume-id="${escapeHtml(selected.id)}">${icon("trash","sm")}删除简历</button></div></div><div class="resume-meta"><label>简历名称<input id="resume-name" value="${escapeHtml(selected.name)}"></label><label>目标岗位<input id="resume-target-role" value="${escapeHtml(selected.targetRole)}"></label></div><textarea id="resume-content" data-resume-id="${escapeHtml(selected.id)}" class="resume-content-editor" spellcheck="false" aria-label="简历内容">${escapeHtml(selected.content)}</textarea><div class="resume-editor-foot"><span>原始文件：${escapeHtml(selected.originalFile)}</span><span>上次保存 ${escapeHtml(fmtDate((selected.updatedAt || "").slice(0,10)))}</span></div></section></section>`;
+    }
+
+    function todoRepeatLabel(item) {
+      if (item.repeat !== "period") return ({ daily: "每天", weekly: "每周" })[item.repeat] || "仅此一次";
+      const unit = ({ day: "天", week: "周", month: "月" })[item.repeatUnit] || "天";
+      return `周期重复 · 每 ${item.repeatInterval} ${unit} · ${fmtDate(item.repeatStart)} 至 ${fmtDate(item.repeatEnd)}`;
+    }
+
+    function validTodoDate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
+      const date = new Date(`${value}T12:00:00`);
+      return !Number.isNaN(date.getTime()) && localDateKey(date) === value;
+    }
+
+    // Calendar arithmetic keeps the original day when a monthly schedule crosses a short month.
+    function todoPeriodDate(item, index) {
+      const date = new Date(`${item.repeatStart}T12:00:00`);
+      const step = item.repeatInterval * index;
+      if (item.repeatUnit === "month") {
+        const day = date.getDate();
+        date.setDate(1);
+        date.setMonth(date.getMonth() + step);
+        const last = new Date(date.getFullYear(), date.getMonth() + 1, 0, 12).getDate();
+        date.setDate(Math.min(day, last));
+      } else date.setDate(date.getDate() + step * (item.repeatUnit === "week" ? 7 : 1));
+      return localDateKey(date);
+    }
+
+    function nextTodoOccurrence(item, after, inclusive = false) {
+      if (item.repeat === "period") {
+        if (!validTodoDate(item.repeatStart) || !validTodoDate(item.repeatEnd) ||
+          item.repeatEnd < item.repeatStart || !Number.isSafeInteger(item.repeatInterval) ||
+          item.repeatInterval < 1 || item.repeatInterval > 999 || !["day", "week", "month"].includes(item.repeatUnit)) return "";
+        if (after > item.repeatEnd || (!inclusive && after === item.repeatEnd)) return "";
+        const start = new Date(`${item.repeatStart}T12:00:00`);
+        const target = new Date(`${after}T12:00:00`);
+        const distance = item.repeatUnit === "month"
+          ? (target.getFullYear() - start.getFullYear()) * 12 + target.getMonth() - start.getMonth()
+          : (Date.UTC(target.getFullYear(), target.getMonth(), target.getDate()) - Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) / 86400000 / (item.repeatUnit === "week" ? 7 : 1);
+        let index = Math.max(0, Math.floor(distance / item.repeatInterval));
+        let date = todoPeriodDate(item, index);
+        if (date < after || (!inclusive && date === after)) date = todoPeriodDate(item, ++index);
+        return validTodoDate(date) && date <= item.repeatEnd ? date : "";
+      }
+      if (item.repeat !== "daily" && item.repeat !== "weekly") return "";
+      const date = new Date(`${item.due || after}T12:00:00`);
+      do { date.setDate(date.getDate() + (item.repeat === "weekly" ? 7 : 1)); } while (localDateKey(date) <= after);
+      return localDateKey(date);
+    }
+
+    function todoRepeatOptions(value) {
+      return [["once", "仅此一次"], ["daily", "每天"], ["weekly", "每周"], ["period", "周期重复"]]
+        .map(([id, label]) => `<option value="${id}" ${value === id ? "selected" : ""}>${label}</option>`).join("");
+    }
+
+    function renderTodoPeriodFields(prefix, item = {}) {
+      const start = item.repeatStart || item.due || localDateKey(new Date());
+      const endDate = new Date(`${start}T12:00:00`); endDate.setDate(endDate.getDate() + 30);
+      const end = item.repeatEnd || localDateKey(endDate);
+      const active = item.repeat === "period";
+      return `<fieldset class="todo-period-fields" id="${prefix}-period-fields" ${active ? "" : "hidden disabled"}><legend>重复周期</legend><label><span>开始日期</span><input type="date" id="${prefix}-period-start" value="${escapeHtml(start)}" required></label><label><span>结束日期（含当天）</span><input type="date" id="${prefix}-period-end" value="${escapeHtml(end)}" min="${escapeHtml(start)}" required></label><label><span>重复频率</span><div class="todo-frequency"><span>每</span><input type="number" id="${prefix}-period-interval" value="${item.repeatInterval || 1}" min="1" max="999" step="1" aria-label="重复间隔" required><select id="${prefix}-period-unit" aria-label="重复单位">${[["day", "天"], ["week", "周"], ["month", "月"]].map(([id, text]) => `<option value="${id}" ${item.repeatUnit === id ? "selected" : ""}>${text}</option>`).join("")}</select></div></label><p class="todo-period-hint">从开始日期按频率安排，完成后生成下一次，到结束日期停止。按月重复时，遇到短月取当月最后一天。</p></fieldset>`;
+    }
+
+    function readTodoRepeatSettings(prefix) {
+      const repeat = $(`#${prefix}-repeat`).value;
+      if (repeat !== "period") return { repeat };
+      const repeatStart = $(`#${prefix}-period-start`).value;
+      const repeatEnd = $(`#${prefix}-period-end`).value;
+      const repeatInterval = Number($(`#${prefix}-period-interval`).value);
+      const repeatUnit = $(`#${prefix}-period-unit`).value;
+      if (!validTodoDate(repeatStart) || !validTodoDate(repeatEnd) || repeatEnd < repeatStart) {
+        showToast("请选择有效的起止日期，结束日期不能早于开始日期"); return null;
+      }
+      if (!Number.isSafeInteger(repeatInterval) || repeatInterval < 1 || repeatInterval > 999 || !["day", "week", "month"].includes(repeatUnit)) {
+        showToast("重复间隔请输入 1 至 999 的整数"); return null;
+      }
+      return { repeat, repeatStart, repeatEnd, repeatInterval, repeatUnit };
+    }
+
+    function updateTodoRepeatFields(prefix) {
+      const active = $(`#${prefix}-repeat`).value === "period";
+      const fields = $(`#${prefix}-period-fields`);
+      fields.hidden = !active;
+      fields.disabled = !active;
+      if (prefix === "todo") $("#todo-due-field").hidden = active;
+    }
+
+    function renderTodos() {
+      const today = localDateKey(new Date());
+      const query = searchQuery.trim().toLocaleLowerCase();
+      const matches = todoItems.filter(item => `${item.title} ${item.note || ""}`.toLocaleLowerCase().includes(query) &&
+        (todoRepeatFilter === "all" || (todoRepeatFilter === "recurring" ? ["daily", "weekly", "period"].includes(item.repeat) : item.repeat === todoRepeatFilter)));
+      const items = matches.filter(item => !isPastCompletedTodo(item, today));
+      const openCount = todoItems.filter(item => !item.done).length;
+      const overdue = todoItems.filter(item => !item.done && item.due && item.due < today).length;
+      const heading = renderPageHeading("待办清单", "用四象限判断先后顺序，把求职准备拆成今天能完成的行动。", `<span class="todo-heading-note">${openCount} 项待处理</span>`);
+      const form = `<form class="todo-composer" id="todo-form" autocomplete="off"><label class="todo-title-field"><span>新建待办</span><input id="todo-title" name="new-todo-title" type="text" maxlength="120" placeholder="例如：完成项目经历的 STAR 梳理" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required></label><label><span>分类</span><select id="todo-quadrant"><option value="do">重要且紧急</option><option value="plan">重要不紧急</option><option value="delegate">紧急不重要</option><option value="later">不重要不紧急</option></select></label><label id="todo-due-field"><span>日期</span><input id="todo-due" type="date" value="${today}"></label><label><span>重复</span><select id="todo-repeat">${todoRepeatOptions("once")}</select></label><button class="button primary" type="submit">${icon("plus","sm")}添加待办</button>${renderTodoPeriodFields("todo")}</form>`;
+      const quadrants = todoQuadrants.map(q => {
+        const list = items.filter(item => item.quadrant === q.id);
+        return `<section class="todo-quadrant ${q.tone}" data-quadrant="${q.id}"><header><div><span class="todo-kicker">${q.subtitle}</span><h2 id="todo-heading-${q.id}">${q.title}</h2></div><span class="todo-total">${list.length}</span></header><div class="todo-list" tabindex="0" role="region" aria-labelledby="todo-heading-${q.id}">${list.length ? list.map(item => {
+          const isToday = item.due === today && !item.done;
+          const status = item.done ? "今日已完成" : !item.due ? "未设置日期" : item.due < today ? "已过期" : item.due > today ? "尚未开始" : "今天处理";
+          return `<article class="todo-item ${item.done ? "is-done" : ""} ${isToday ? "is-today" : "is-muted"}" draggable="true" data-todo-id="${escapeHtml(item.id)}"><button class="todo-check" data-action="toggle-todo" data-todo-id="${escapeHtml(item.id)}" aria-label="${item.done ? "已完成" : isToday ? "完成" : "非今日待办不可勾选"}：${escapeHtml(item.title)}" ${isToday ? "" : "disabled title=\"非今日待办不可勾选\""}>${item.done ? "✓" : ""}</button><div class="todo-copy"><strong>${escapeHtml(item.title)}</strong>${item.note ? `<p>${escapeHtml(item.note)}</p>` : ""}<div class="todo-meta"><span>${status}${item.due ? ` · ${escapeHtml(fmtDate(item.due))}` : ""}</span><span>${escapeHtml(todoRepeatLabel(item))}</span>${!item.done ? `<button type="button" class="todo-repeat-edit" data-action="edit-todo-repeat" data-todo-id="${escapeHtml(item.id)}">重复设置</button>` : ""}</div></div><button class="todo-drag-handle" type="button" draggable="true" aria-label="拖动调整象限" title="拖动调整象限">⠿</button><button class="todo-remove" data-action="delete-todo" data-todo-id="${escapeHtml(item.id)}" aria-label="删除待办">×</button></article>`;
+        }).join("") : `<div class="todo-empty">${query ? "没有匹配事项" : "这里还空着，添加一项试试。"}</div>`}</div></section>`;
+      }).join("");
+      return `${heading}<div class="todo-summary"><span><b>${openCount}</b> 项进行中</span><button type="button" class="todo-overdue-trigger ${overdue ? "has-overdue" : ""}" data-action="open-overdue-dialog" ${overdue ? "" : "disabled"}><b>${overdue}</b> 项已逾期</button><label class="todo-repeat-filter"><span>重复筛选</span><select id="todo-repeat-filter">${[["all", "全部事项"], ["once", "仅此一次"], ["recurring", "全部重复项"], ["daily", "每天"], ["weekly", "每周"], ["period", "周期重复"]].map(([id, label]) => `<option value="${id}" ${todoRepeatFilter === id ? "selected" : ""}>${label}</option>`).join("")}</select></label><span>往日已完成事项自动收入右侧记录</span></div>${form}<div class="todo-grid">${quadrants}</div>${renderTodoHistory(matches, today, query)}`;
+    }
+
+    function renderTodoOverdueDialog() {
+      const today = localDateKey(new Date());
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const defaultDate = localDateKey(tomorrow);
+      const overdue = todoItems.filter(item => !item.done && item.due && item.due < today);
+      const rows = overdue.map(item => {
+        const quadrant = todoQuadrants.find(q => q.id === item.quadrant)?.title || "未分类";
+        const repeat = escapeHtml(todoRepeatLabel(item));
+        return `<article class="todo-overdue-row" data-todo-id="${escapeHtml(item.id)}"><div class="todo-overdue-copy"><strong>${escapeHtml(item.title)}</strong><div class="todo-overdue-meta"><span>${escapeHtml(quadrant)}</span><span>原定 ${escapeHtml(fmtDate(item.due))}</span><span>${repeat}</span></div></div><div class="todo-overdue-controls"><input type="date" data-overdue-date value="${defaultDate}" min="${defaultDate}" ${item.repeat === "period" ? `max="${escapeHtml(item.repeatEnd)}"` : ""} aria-label="${escapeHtml(item.title)} 延期日期"><button type="button" class="button small primary" data-action="defer-overdue-todo" data-todo-id="${escapeHtml(item.id)}">延期</button><button type="button" class="button small danger" data-action="delete-overdue-todo" data-todo-id="${escapeHtml(item.id)}">删除</button></div></article>`;
+      }).join("");
+      $("#todo-overdue-content").innerHTML = rows
+        ? `<div class="dialog-body" style="padding-bottom:10px;color:var(--muted);font-size:11px">共 ${overdue.length} 项逾期待办，可分别调整日期或删除。</div><div class="todo-overdue-list">${rows}</div>`
+        : `<div class="empty-state"><strong>没有逾期待办</strong>所有未完成事项都已按时安排。</div>`;
+    }
+
+    function openTodoOverdueDialog() {
+      renderTodoOverdueDialog();
+      $("#todo-overdue-dialog").showModal();
+    }
+
+    function todoCompletionDate(item) {
+      const timestamp = item.completedAt || item.lastDone;
+      if (timestamp && !Number.isNaN(new Date(timestamp).getTime())) return localDateKey(new Date(timestamp));
+      return item.due || "";
+    }
+
+    function preserveLegacyTodoCompletions() {
+      const records = todoItems.filter(item => !item.done && item.lastDone &&
+        !Number.isNaN(new Date(item.lastDone).getTime()) &&
+        !todoItems.some(record => record.sourceId === item.id && record.completedAt === item.lastDone));
+      for (const item of records) {
+        todoItems.push({ ...item, id: `${item.id}-done-${new Date(item.lastDone).getTime()}`, sourceId: item.id,
+          due: localDateKey(new Date(item.lastDone)), done: true, completedAt: item.lastDone });
+      }
+      if (records.length) saveTodos();
+    }
+
+    function isPastCompletedTodo(item, today) {
+      return item.done && (!todoCompletionDate(item) || todoCompletionDate(item) < today);
+    }
+
+    function renderTodoHistory(matches, today, query) {
+      const history = matches.filter(item => isPastCompletedTodo(item, today)).sort((a,b) =>
+        todoCompletionDate(b).localeCompare(todoCompletionDate(a)) || (b.completedAt || b.lastDone || "").localeCompare(a.completedAt || a.lastDone || ""));
+      let previousDate = null;
+      const records = history.map(item => {
+        const date = todoCompletionDate(item);
+        const heading = date !== previousDate ? `<h3 class="todo-history-date">${date ? escapeHtml(fmtDate(date)) : "日期未记录"}</h3>` : "";
+        previousDate = date;
+        const timestamp = item.completedAt || item.lastDone;
+        const time = timestamp && !Number.isNaN(new Date(timestamp).getTime()) ? new Date(timestamp).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) : "";
+        const quadrant = todoQuadrants.find(q => q.id === item.quadrant)?.title || "未分类";
+        return `${heading}<article class="todo-history-item" data-todo-id="${escapeHtml(item.id)}"><strong>✓ ${escapeHtml(item.title)}</strong>${item.note ? `<p>${escapeHtml(item.note)}</p>` : ""}<div class="todo-meta"><span>${escapeHtml(quadrant)}</span><span>${escapeHtml(todoRepeatLabel(item))}</span><span>${time ? `${escapeHtml(time)} 完成` : "已完成 · 时间未记录"}</span>${item.due ? `<span>任务日期 ${escapeHtml(fmtDate(item.due))}</span>` : ""}</div></article>`;
+      }).join("");
+      return `<div class="todo-history-shell ${todoHistoryOpen ? "is-open" : ""}"><button class="todo-history-toggle" type="button" data-action="toggle-todo-history" aria-controls="todo-history-drawer" aria-expanded="${todoHistoryOpen}" aria-label="${todoHistoryOpen ? "收起完成记录" : "展开完成记录"}" title="${todoHistoryOpen ? "收起完成记录" : "展开完成记录"}">${icon("arrow")}</button><aside id="todo-history-drawer" class="todo-history-drawer" aria-labelledby="todo-history-title" ${todoHistoryOpen ? "" : "inert"}><header class="todo-history-head"><div><h2 id="todo-history-title">完成记录</h2><p>${history.length} 条${query ? "匹配" : ""}记录 · 按完成日期排列<br>当天完成的事项会在次日自动归入这里。</p></div><button class="button quiet small" type="button" data-action="close-todo-history" aria-label="关闭完成记录">×</button></header><div class="todo-history-list" tabindex="0" role="region" aria-label="过去已完成的任务">${records || `<div class="todo-empty">${query ? "没有匹配的完成记录" : "还没有往日完成记录"}</div>`}</div></aside></div>`;
+    }
+
+    function setTodoHistoryOpen(open) {
+      todoHistoryOpen = open;
+      const shell = $(".todo-history-shell");
+      if (!shell) return;
+      const toggle = $(".todo-history-toggle", shell);
+      const drawer = $(".todo-history-drawer", shell);
+      if (!open) toggle.focus();
+      shell.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "收起完成记录" : "展开完成记录");
+      toggle.title = open ? "收起完成记录" : "展开完成记录";
+      drawer.inert = !open;
+      if (open) requestAnimationFrame(() => {
+        if (todoHistoryOpen && drawer.isConnected) $('[data-action="close-todo-history"]', drawer).focus();
+      });
+    }
+
+    function saveTodos() {
+      window.clearTimeout(todoSaveTimer);
+      todoSaveTimer = window.setTimeout(flushTodoSave, 180);
+    }
+
+    function flushTodoSave() {
+      window.clearTimeout(todoSaveTimer);
+      todoSaveTimer = 0;
+      localStorage.setItem(todoStorageKey, JSON.stringify(todoItems));
+    }
+
+    function localDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
     }
 
     function resumePrintHtml(resume, content) {
@@ -1316,6 +1631,44 @@
       }
     });
 
+    let draggingTodoId = null;
+    document.addEventListener("dragstart", event => {
+      const card = event.target.closest(".todo-item[draggable='true']");
+      if (!card || event.target.closest(".todo-check, .todo-remove")) { event.preventDefault(); return; }
+      draggingTodoId = card.dataset.todoId;
+      card.classList.add("is-dragging");
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", draggingTodoId);
+    });
+    document.addEventListener("dragover", event => {
+      const quadrant = event.target.closest(".todo-quadrant");
+      if (!draggingTodoId || !quadrant) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      quadrant.classList.add("drop-target");
+    });
+    document.addEventListener("dragleave", event => {
+      const quadrant = event.target.closest(".todo-quadrant");
+      if (quadrant && !quadrant.contains(event.relatedTarget)) quadrant.classList.remove("drop-target");
+    });
+    document.addEventListener("drop", event => {
+      const quadrant = event.target.closest(".todo-quadrant");
+      if (!quadrant || !draggingTodoId) return;
+      event.preventDefault();
+      const item = todoItems.find(todo => todo.id === draggingTodoId);
+      const nextQuadrant = quadrant.dataset.quadrant;
+      if (item && nextQuadrant && item.quadrant !== nextQuadrant) {
+        item.quadrant = nextQuadrant;
+        saveTodos();
+        render();
+      }
+    });
+    document.addEventListener("dragend", () => {
+      draggingTodoId = null;
+      $$(".todo-item.is-dragging").forEach(card => card.classList.remove("is-dragging"));
+      $$(".todo-quadrant.drop-target").forEach(quadrant => quadrant.classList.remove("drop-target"));
+    });
+
     document.addEventListener("boss-scanner-ready", () => {
       window.BossScanner.beforeStart = async () => {
         if ($("#knowledge-title")) return await persistKnowledgeDocument(false);
@@ -1349,6 +1702,55 @@
       if (!button) return;
       const action = button.dataset.action;
       if (action === "open-boss-scanner") { window.BossScanner?.open(); return; }
+      if (action === "toggle-todo") {
+        const item = todoItems.find(todo => todo.id === button.dataset.todoId);
+        if (!item || item.done || item.due !== localDateKey(new Date())) return;
+        const completedAt = new Date().toISOString();
+        const nextDue = nextTodoOccurrence(item, item.due);
+        if (!nextDue) {
+          item.done = true;
+          item.completedAt = completedAt;
+        }
+        else {
+          todoItems.push({ ...item, id: `${item.id}-done-${Date.now()}`, sourceId: item.id, done: true, completedAt });
+          item.due = nextDue;
+          item.lastDone = completedAt;
+        }
+        saveTodos(); render(); return;
+      }
+      if (action === "delete-todo") { todoItems = todoItems.filter(todo => todo.id !== button.dataset.todoId); saveTodos(); render(); return; }
+      if (action === "edit-todo-repeat") {
+        const item = todoItems.find(todo => todo.id === button.dataset.todoId);
+        if (!item || item.done) return;
+        $("#todo-repeat-dialog-content").innerHTML = `<form id="todo-repeat-settings-form" class="todo-composer" data-todo-id="${escapeHtml(item.id)}"><p class="todo-period-hint">${escapeHtml(item.title)}</p><label><span>重复方式</span><select id="todo-edit-repeat">${todoRepeatOptions(item.repeat)}</select></label>${renderTodoPeriodFields("todo-edit", item)}<p class="todo-period-hint">保存周期规则后，将安排今天或之后的下一次。已完成记录保留。</p><button type="submit" class="button primary">保存设置</button></form>`;
+        $("#todo-repeat-dialog").showModal(); return;
+      }
+      if (action === "close-todo-repeat") { $("#todo-repeat-dialog").close(); return; }
+      if (action === "open-overdue-dialog") { openTodoOverdueDialog(); return; }
+      if (action === "close-overdue-dialog") { $("#todo-overdue-dialog").close(); return; }
+      if (action === "defer-overdue-todo") {
+        const item = todoItems.find(todo => todo.id === button.dataset.todoId);
+        const date = button.closest(".todo-overdue-row")?.querySelector("[data-overdue-date]")?.value || "";
+        const today = localDateKey(new Date());
+        if (!item || !date || date <= today) { showToast("延期日期请选择明天或之后"); return; }
+        if (item.repeat === "period" && (date < item.repeatStart || date > item.repeatEnd)) {
+          showToast("延期日期需要在重复周期内，可通过重复设置调整周期"); return;
+        }
+        item.due = date;
+        saveTodos(); render(); renderTodoOverdueDialog();
+        showToast(`“${item.title}”已延期至 ${fmtDate(date)}`);
+        return;
+      }
+      if (action === "delete-overdue-todo") {
+        const item = todoItems.find(todo => todo.id === button.dataset.todoId);
+        if (!item) return;
+        todoItems = todoItems.filter(todo => todo.id !== item.id);
+        saveTodos(); render(); renderTodoOverdueDialog();
+        showToast(`“${item.title}”已删除`);
+        return;
+      }
+      if (action === "toggle-todo-history") { setTodoHistoryOpen(!todoHistoryOpen); return; }
+      if (action === "close-todo-history") { setTodoHistoryOpen(false); return; }
       if (action === "focus-knowledge") {
         const focused = document.body.classList.toggle("knowledge-focus");
         button.textContent = focused ? "退出专注" : "专注写作";
@@ -1550,6 +1952,38 @@
         return;
       }
     });
+    document.addEventListener("submit", event => {
+      if (event.target.id === "todo-repeat-settings-form") {
+        event.preventDefault();
+        const item = todoItems.find(todo => todo.id === event.target.dataset.todoId);
+        if (!item || item.done) return;
+        const settings = readTodoRepeatSettings("todo-edit");
+        if (!settings) return;
+        let due = settings.repeat === "period" ? nextTodoOccurrence(settings, localDateKey(new Date()), true) : item.due;
+        if (settings.repeat === "period") {
+          while (due && todoItems.some(record => record.done && record.sourceId === item.id && record.due === due)) {
+            due = nextTodoOccurrence(settings, due);
+          }
+        }
+        if (settings.repeat === "period" && !due) { showToast("这个周期已没有可安排的日期，请调整日期或频率"); return; }
+        Object.assign(item, settings, { due });
+        if (settings.repeat !== "period") for (const key of ["repeatStart", "repeatEnd", "repeatInterval", "repeatUnit"]) delete item[key];
+        saveTodos(); $("#todo-repeat-dialog").close(); render(); showToast("重复设置已保存"); return;
+      }
+      if (event.target.id !== "todo-form") return;
+      event.preventDefault();
+      const title = $("#todo-title").value.trim();
+      if (!title) return;
+      const settings = readTodoRepeatSettings("todo");
+      if (!settings) return;
+      const due = settings.repeat === "period" ? settings.repeatStart : $("#todo-due").value;
+      todoItems.unshift({ id: `todo-${Date.now()}-${Math.random().toString(36).slice(2,7)}`, title, quadrant: $("#todo-quadrant").value, due, ...settings, done: false, createdAt: new Date().toISOString() });
+      saveTodos(); render(); $("#todo-title")?.focus(); showToast("待办已添加");
+    });
+    window.addEventListener("pagehide", flushTodoSave);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && todoSaveTimer) flushTodoSave();
+    });
 
     $("#global-search").addEventListener("input", async event => {
       const query = event.target.value;
@@ -1564,6 +1998,22 @@
       if (activeView !== "interview" && activeView !== "resumes") render();
     });
     document.addEventListener("change", event => {
+      if (event.target.id === "todo-repeat" || event.target.id === "todo-edit-repeat") {
+        const prefix = event.target.id === "todo-repeat" ? "todo" : "todo-edit";
+        updateTodoRepeatFields(prefix); return;
+      }
+      if (event.target.id === "todo-period-start" || event.target.id === "todo-edit-period-start") {
+        const prefix = event.target.id === "todo-period-start" ? "todo" : "todo-edit";
+        $(`#${prefix}-period-end`).min = event.target.value; return;
+      }
+      if (event.target.id === "todo-repeat-filter") {
+        todoRepeatFilter = event.target.value;
+        // Update the lists without replacing a partially filled composer.
+        const template = document.createElement("template"); template.innerHTML = renderTodos();
+        $(".todo-grid").replaceWith(template.content.querySelector(".todo-grid"));
+        $(".todo-history-shell").replaceWith(template.content.querySelector(".todo-history-shell"));
+        return;
+      }
       if (event.target.id === "city-filter") { cityFilter = event.target.value; render(); return; }
       if (event.target.id === "opportunity-filter") { opportunityFilter = event.target.value; cityFilter = ""; render(); return; }
       if (event.target.id === "opportunity-sort") { opportunitySort = event.target.value; render(); return; }
@@ -1601,6 +2051,9 @@
     });
     $("#add-dialog").addEventListener("click", event => {
       if (event.target === $("#add-dialog")) $("#add-dialog").close();
+    });
+    $("#todo-overdue-dialog").addEventListener("click", event => {
+      if (event.target === $("#todo-overdue-dialog")) $("#todo-overdue-dialog").close();
     });
     $("#add-dialog").addEventListener("close", () => {
       $("#job-file").value = "";
@@ -1646,6 +2099,10 @@
     });
 
     document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && activeView === "todos" && todoHistoryOpen) {
+        setTodoHistoryOpen(false);
+        return;
+      }
       if (!event.defaultPrevented && activeView === "knowledge" && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault(); persistKnowledgeDocument(true);
       }
@@ -1662,8 +2119,16 @@
         return true;
       }).catch(error => showToast(`关闭前保存未启用：${String(error)}`));
     });
+    preserveLegacyTodoCompletions();
     render();
     initializeDesktop();
+    let observedTodoDate = localDateKey(new Date());
+    window.setInterval(() => {
+      const currentDate = localDateKey(new Date());
+      if (currentDate === observedTodoDate) return;
+      observedTodoDate = currentDate;
+      if (activeView === "todos") render();
+    }, 30_000);
   </script>
 </body>
 </html>
